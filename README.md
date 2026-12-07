@@ -30,6 +30,8 @@ Visitors can submit changes without an account. They have no direct access to th
 
 Run `npm ci` and `npm run build`, then serve the `dist` directory on a static host. Set the two Vite environment variables in the host build settings if using the public Supabase dataset. The app uses hash-based navigation, so each workspace view can be shared as a direct link.
 
+For GitHub Pages, select **GitHub Actions** as the publishing source and add the two Vite settings as repository variables. The included workflow runs tests and publishes the production build on pushes to main.
+
 ## Verification
 
 - `npm test` runs the calculations, stage weighting, matching, and validation checks.
