@@ -1,5 +1,7 @@
 # Floorline Ledger
 
+[Live portfolio on GitHub Pages](https://dharunrajesh.github.io/floorline-ledger/)
+
 An independent Indian commercial real estate workspace built with React, Vite, and Supabase. Fictional examples span Bengaluru, Mumbai, Hyderabad, Delhi NCR, Pune, and Chennai.
 
 - **Overview** shows tracked area, available space, gross deal value, and stage-weighted deal value. City filters apply across the workspace.
