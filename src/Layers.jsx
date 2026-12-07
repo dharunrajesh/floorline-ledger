@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronRight, Search, X } from 'lucide-react';
 import { capRateSensitivity, definitions, insightMetrics, linkedRecord, ofKind, suitableProperties, validateRecord, cash, compactCash, count } from './domain.js';
 import { navigation, secondary } from './Workspace.jsx';
+import { syncConfigured } from './store.js';
 
 
 export function Layer({ children, onClose, sheet = false, title }) {
@@ -115,6 +116,7 @@ export function Inspector({ selected, records, close, save, open, market }) {
     <form onSubmit={submit}>
       <div className="layer-content">
         <div className="inspector-heading"><h2>{record?.data.name || 'Add ' + definition.singular}</h2>{record && <p>{secondary(record, records)}</p>}</div>
+        {syncConfigured && <p className="submission-note">Saved changes are sent to the site owner. Use sample details.</p>}
         <div className="form-grid">{inputs.map(field => <Input key={field.name} field={field} data={data} records={records} update={update} />)}</div>
         {metrics.length > 0 && <section className="insight" aria-live="polite"><h3>{kind === 'leasing' ? 'Lease economics' : 'Scenario output'}</h3><dl>{metrics.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>}
         {kind === 'underwriting' && ready && data.price > 0 && data.vacancy >= 0 && data.vacancy <= 100 && <Sensitivity data={data} />}

@@ -11,7 +11,7 @@ An independent Indian commercial real estate workspace built with React, Vite, a
 
 ## Run locally
 
-Use Node.js 20.19+ or 22.12+. Run `npm ci` and `npm run dev`, then open http://127.0.0.1:4317. The full workspace opens immediately and stores edits in the current browser.
+Use Node.js 20.19+ or 22.12+. Run `npm ci` and `npm run dev`, then open http://127.0.0.1:4317. The full workspace opens immediately. Edits stay in the current browser and can also be submitted to the site owner when Supabase is configured.
 
 ## Optional public Supabase dataset
 
@@ -19,6 +19,12 @@ Use Node.js 20.19+ or 22.12+. Run `npm ci` and `npm run dev`, then open http://1
 2. Copy `.env.example` to `.env.local`, set the project URL and publishable key, and restart Vite.
 
 The app uses bundled fictional records when the public endpoint is unavailable. Visitors can edit their own browser copy. The public frontend reads only the snapshot table. Existing private records in `floorline_records` retain their original owner-only access.
+
+## Store visitor changes in Supabase
+
+Run [supabase/visitor-changes.sql](supabase/visitor-changes.sql) in your Supabase SQL Editor. The configured frontend sends a submission on each save, stage change, or local deletion. A deletion is saved as an event. It leaves earlier submissions available in the dashboard.
+
+Visitors can submit changes without an account. They have no direct access to the submissions table. Use the Project Dashboard Table Editor to view and edit the rows in `floorline_visitor_changes`. Each browser keeps its own working copy, keyed with a generated visitor ID for grouping submissions. Failed deliveries stay in the browser queue for retry. Repeated delivery of the same submission ID creates one row.
 
 ## Deploy the public site
 

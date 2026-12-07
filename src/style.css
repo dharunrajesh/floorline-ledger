@@ -278,3 +278,6 @@ dialog[open] { animation: appear .18s ease-out; }
 .sensitivity-table { margin-top: 8px; overflow-x: auto; }
 .sensitivity-table td, .sensitivity-table th { padding: 6px; font-size: 11px; }
 .sensitivity-table .base-case { background: #e1eaff; color: #234bbe; font-weight: 850; }
+
+.sync-status { display: flex; align-items: center; gap: 10px; min-height: 36px; margin-bottom: 10px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--muted); font-size: 12px; }
+.layer-content .submission-note { margin: 0 0 12px; }

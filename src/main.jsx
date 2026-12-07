@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ChevronDown, Layers3, MapPin, Plus, Search, X } from 'lucide-react';
 import '@fontsource-variable/manrope';
@@ -8,7 +8,7 @@ import { Dashboard } from './Dashboard.jsx';
 import { Workspace, navigation } from './Workspace.jsx';
 import { Finder, Inspector } from './Layers.jsx';
 import { cities, definitions, marketOf } from './domain.js';
-import { initialRecords, loadPublicRecords, readBrowserRecords, saveBrowserRecords } from './store.js';
+import { hasPendingChanges, initialRecords, loadPublicRecords, readBrowserRecords, saveBrowserRecord, sendPendingChanges, syncConfigured } from './store.js';
 
 const pointerMotion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
 
@@ -40,6 +40,34 @@ function App() {
   const [records, setRecords] = useState(initialRecords);
   const [panel, setPanel] = useState(null);
   const [notice, setNotice] = useState('');
+  const [syncStatus, setSyncStatus] = useState('');
+  const activeSync = useRef(null);
+  const syncRequested = useRef(false);
+
+  const sync = useCallback(function syncChanges() {
+    if (!syncConfigured || !hasPendingChanges()) return;
+    if (activeSync.current) {
+      syncRequested.current = true;
+      return;
+    }
+    setSyncStatus('sending');
+    activeSync.current = sendPendingChanges()
+      .then(() => setSyncStatus('sent'))
+      .catch(() => setSyncStatus('pending'))
+      .finally(() => {
+        activeSync.current = null;
+        if (syncRequested.current) {
+          syncRequested.current = false;
+          syncChanges();
+        }
+      });
+  }, []);
+
+  useEffect(() => {
+    sync();
+    window.addEventListener('online', sync);
+    return () => window.removeEventListener('online', sync);
+  }, [sync]);
 
   useEffect(() => {
     const changed = () => setPage(route());
@@ -71,19 +99,15 @@ function App() {
   const open = record => setPanel({ type: 'inspector', kind: record.kind, record });
   const add = kind => setPanel({ type: 'inspector', kind });
 
-  function save(record, remove) {
-    const current = readBrowserRecords() ?? records;
-    const next = remove ? current.filter(item => item.id !== record.id)
-      : current.some(item => item.id === record.id)
-        ? current.map(item => item.id === record.id ? record : item) : [record, ...current];
-    saveBrowserRecords(next);
-    setRecords(next);
+  async function save(record, remove) {
+    setRecords(await saveBrowserRecord(record, remove, records));
     setNotice(remove ? 'Record deleted from this browser.' : 'Saved ' + record.data.name + ' in this browser.');
+    sync();
   }
 
-  function move(record, stage) {
+  async function move(record, stage) {
     try {
-      save({ ...record, data: { ...record.data, stage } });
+      await save({ ...record, data: { ...record.data, stage } });
     } catch (error) {
       setNotice('Could not move the deal. ' + error.message);
     }
@@ -98,7 +122,7 @@ function App() {
         {navigation.map(([key, label, Icon]) => <a key={key} href={'#' + key} aria-current={page === key ? 'page' : undefined}><Icon size={19} /><span>{label}</span></a>)}
       </nav>
       <div className="sidebar-bottom">
-        <div className="workspace-badge"><span className="avatar">FL</span><span><strong>Floorline India</strong><small>Public demo · local edits</small></span></div>
+        <div className="workspace-badge"><span className="avatar">FL</span><span><strong>Floorline India</strong><small>{syncConfigured ? 'Public demo · submits edits' : 'Public demo · local edits'}</small></span></div>
       </div>
     </aside>
     <div className="main-shell" onPointerMove={trackBackground} onPointerLeave={restBackground} onPointerCancel={restBackground}>
@@ -113,6 +137,14 @@ function App() {
       </header>
       <main className="content">
         {notice && <div className="toast" role="status"><span>{notice}</span><button className="icon-button" onClick={() => setNotice('')} aria-label="Dismiss message"><X size={15} /></button></div>}
+        {syncStatus && <div className="sync-status">
+          <span role="status" aria-label="Cloud sync">{{
+            sending: 'Sending changes to the site owner…',
+            sent: 'Changes sent to the site owner.',
+            pending: 'Changes saved in this browser and waiting to sync.',
+          }[syncStatus]}</span>
+          {syncStatus === 'pending' && <button className="text-button" onClick={sync}>Retry sync</button>}
+        </div>}
         {page === 'overview' ? (
           <Dashboard records={marketRecords} allRecords={records} market={market} setMarket={setMarket} open={open} add={add} />
         ) : <Workspace key={page} kind={page} visibleRecords={marketRecords.filter(record => record.kind === page)} allRecords={records} market={market} open={open} add={add} move={move} />}
