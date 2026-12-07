@@ -43,6 +43,36 @@ nav a[aria-current] svg { color: #afc4ff; }
 .account small { margin-top: 2px; font-size: 10px; color: #b6c3de; }
 .account svg { margin-left: auto; flex: none; color: #b6c3de; }
 
+.main-shell { position: relative; isolation: isolate; }
+.workspace-background { display: none; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .workspace-background {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 350ms ease-out;
+    background:
+      radial-gradient(ellipse 500px 370px at var(--pointer-x, 50%) var(--pointer-y, 50%),
+        #c7d4ff 0%, #d9e3ffbd 41%, transparent 85%),
+      radial-gradient(ellipse 600px 470px at var(--pointer-x, 50%) var(--pointer-y, 50%),
+        #dcd0fa 0%, #e5dcff 50%, transparent 95%);
+  }
+  .workspace-background::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(#5579cd42 1px, transparent 1px),
+      linear-gradient(90deg, #5579cd42 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: var(--grid-x, 0px) var(--grid-y, 0px);
+    mask-image: radial-gradient(ellipse 350px 290px at var(--pointer-x, 50%) var(--pointer-y, 50%),
+      black, transparent 92%);
+  }
+  .main-shell[data-tracking] .workspace-background { opacity: 1; }
+}
 .topbar { min-height: 69px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 10px clamp(18px, 3vw, 46px); border-bottom: 1px solid var(--line); background: #ffffffec; }
 .breadcrumb { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
 .breadcrumb strong { color: var(--ink); }
@@ -64,40 +94,6 @@ kbd { margin-left: 9px; padding: 2px 4px; border-radius: 4px; background: #eef2f
 
 .hero { isolation: isolate; overflow: hidden; position: relative; min-height: 322px; display: flex; align-items: center; border-radius: 17px; background: #182957; color: white; }
 .hero-image { position: absolute; z-index: -1; inset: 0; background-color: #213566; background-image: linear-gradient(90deg,#101d42 2%,#172857 31%,#1b3475d9 51%,#334e8554 83%,#18295675),linear-gradient(0deg,#121c40b3,transparent 65%), url('/mumbai.webp'); background-size: 100% 100%, 100% 100%, 61% auto; background-repeat: no-repeat; background-position: center, center, right 49%; }
-.hero-motion { display: none; }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .hero-image {
-    inset: -13px;
-    transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0);
-    transition: transform 450ms cubic-bezier(.2, .65, .3, 1);
-  }
-  .hero-motion {
-    display: block;
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 260ms ease;
-    background: radial-gradient(
-      ellipse 420px 280px at var(--pointer-x, 50%) var(--pointer-y, 50%),
-      #91aaff66, #627ffa2a 45%, transparent 82%
-    );
-  }
-  .hero-motion::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: linear-gradient(#b5c8ff59 1px, transparent 1px),
-      linear-gradient(90deg, #b5c8ff59 1px, transparent 1px);
-    background-size: 30px 30px;
-    mask-image: radial-gradient(
-      ellipse 310px 210px at var(--pointer-x, 50%) var(--pointer-y, 50%),
-      black, transparent 83%
-    );
-  }
-  .hero[data-tracking] .hero-motion { opacity: 1; }
-}
 .hero-copy { position: relative; z-index: 1; padding: 34px clamp(23px, 4.2vw, 60px); }
 .hero-kicker, .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: .17em; font-weight: 850; }
 .hero-kicker { color: #c4d3ff; margin-bottom: 14px; }

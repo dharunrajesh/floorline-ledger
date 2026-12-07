@@ -10,6 +10,25 @@ import { Access, Finder, Inspector } from './Layers.jsx';
 import { cities, definitions, marketOf } from './domain.js';
 import { getDemo, getPrivateRecords, putPrivateRecord, saveDemo, supabase } from './store.js';
 
+const pointerMotion = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+
+function trackBackground({ currentTarget, clientX, clientY, pointerType }) {
+  if (pointerType !== 'mouse' || !pointerMotion.matches) return;
+
+  const bounds = currentTarget.getBoundingClientRect();
+  const x = clientX - bounds.left;
+  const y = clientY - bounds.top;
+  currentTarget.style.setProperty('--pointer-x', x + 'px');
+  currentTarget.style.setProperty('--pointer-y', y + 'px');
+  currentTarget.style.setProperty('--grid-x', (x / bounds.width - .5) * 30 + 'px');
+  currentTarget.style.setProperty('--grid-y', (clientY / window.innerHeight - .5) * 24 + 'px');
+  currentTarget.dataset.tracking = 'true';
+}
+
+function restBackground({ currentTarget }) {
+  delete currentTarget.dataset.tracking;
+}
+
 function route() {
   const page = location.hash.slice(1);
   return navigation.some(([key]) => key === page) ? page : 'overview';
@@ -118,7 +137,8 @@ function App() {
         <button className="account" onClick={() => setPanel({ type: 'access' })}><span className="avatar">FL</span><span><strong>{user && !demo ? 'Private workspace' : 'Floorline India'}</strong><small>{demo ? 'Fictional demo' : user ? 'Supabase connected' : 'Workspace access'}</small></span><ArrowUpRight size={15} /></button>
       </div>
     </aside>
-    <div className="main-shell">
+    <div className="main-shell" onPointerMove={trackBackground} onPointerLeave={restBackground} onPointerCancel={restBackground}>
+      <div className="workspace-background" aria-hidden="true" />
       <header className="topbar">
         <div className="breadcrumb">Workspace <span>/</span> <strong>{page === 'overview' ? 'Overview' : definitions[page].title}</strong></div>
         <div className="top-actions">

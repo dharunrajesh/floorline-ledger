@@ -1,4 +1,4 @@
-﻿import { expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 test('market filters, floating inspector, validation, and persistence', async ({ page }) => {
   await page.goto('/');
@@ -112,33 +112,39 @@ test('drag a deal to negotiation', async ({ page }, info) => {
   await page.screenshot({ path: info.outputPath('pipeline.png'), animations: 'disabled' });
 });
 
-test('hero background follows the mouse and respects reduced motion', async ({ page }, info) => {
+test('light workspace background follows the mouse across pages', async ({ page }, info) => {
   await page.goto('/');
-  const hero = page.locator('.hero');
   const heading = page.getByRole('heading', { name: /Portfolio command centre/i });
   await expect(heading).toBeVisible();
-  const bounds = await hero.boundingBox();
   const headingBounds = await heading.boundingBox();
-  const background = hero.locator('.hero-image');
-  const glow = hero.locator('.hero-motion');
+  const workspace = page.locator('.main-shell');
+  const background = workspace.locator('.workspace-background');
+  const skyline = page.locator('.hero-image');
+  await expect(background).toHaveCSS('opacity', '0');
 
-  await page.mouse.move(bounds.x + bounds.width * .25, bounds.y + bounds.height * .4);
-  await expect(glow).toHaveCSS('opacity', '1');
-  const firstPosition = await glow.evaluate(layer => getComputedStyle(layer).backgroundImage);
-  const firstTransform = await background.evaluate(layer => getComputedStyle(layer).transform);
-  await page.mouse.move(bounds.x + bounds.width * .73, bounds.y + bounds.height * .35);
-  await expect.poll(() => glow.evaluate(layer => getComputedStyle(layer).backgroundImage)).not.toBe(firstPosition);
-  await expect.poll(() => background.evaluate(layer => getComputedStyle(layer).transform)).not.toBe(firstTransform);
+  await page.mouse.move(380, 450);
+  await expect(background).toHaveCSS('opacity', '1');
+  const firstPosition = await background.evaluate(layer => getComputedStyle(layer).backgroundImage);
+  await page.mouse.move(700, 510);
+  await expect.poll(() => background.evaluate(layer => getComputedStyle(layer).backgroundImage)).not.toBe(firstPosition);
   expect(await heading.boundingBox()).toEqual(headingBounds);
-  await page.screenshot({ path: info.outputPath('pointer-background.png'), animations: 'disabled' });
+  await expect(skyline).toHaveCSS('transform', 'none');
+  await page.screenshot({ path: info.outputPath('workspace-overview-background.png'), animations: 'disabled' });
 
-  await page.mouse.move(bounds.x - 10, bounds.y);
-  await expect(hero).not.toHaveAttribute('data-tracking');
-  await expect(glow).toHaveCSS('opacity', '0');
+  await page.getByRole('link', { name: 'Deal pipeline', exact: true }).click();
+  await page.mouse.move(840, 625);
+  await expect(background).toHaveCSS('opacity', '1');
+  await page.screenshot({ path: info.outputPath('workspace-background.png'), animations: 'disabled' });
+
+  await page.mouse.move(120, 240);
+  await expect(workspace).not.toHaveAttribute('data-tracking');
+  await expect(background).toHaveCSS('opacity', '0');
+
+  await workspace.dispatchEvent('pointermove', { pointerType: 'touch', clientX: 820, clientY: 600 });
+  await expect(background).toHaveCSS('opacity', '0');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.mouse.move(bounds.x + bounds.width * .5, bounds.y + bounds.height * .5);
-  await expect(hero).not.toHaveAttribute('data-tracking');
-  await expect(glow).toHaveCSS('display', 'none');
-  await expect(background).toHaveCSS('transform', 'none');
+  await page.mouse.move(820, 600);
+  await expect(workspace).not.toHaveAttribute('data-tracking');
+  await expect(background).toHaveCSS('display', 'none');
 });
