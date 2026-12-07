@@ -148,3 +148,16 @@ test('light workspace background follows the mouse across pages', async ({ page 
   await expect(workspace).not.toHaveAttribute('data-tracking');
   await expect(background).toHaveCSS('display', 'none');
 });
+
+test('first-time visitors can open every section without an account', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /Portfolio command centre/i })).toBeVisible();
+  await expect(page.getByText('Public demo · local edits')).toBeVisible();
+
+  const navigation = page.getByRole('navigation', { name: 'Workspace' });
+  for (const name of ['Properties', 'Leasing', 'Deal pipeline', 'Relationships', 'Assignments', 'Underwriting']) {
+    await navigation.getByRole('link', { name, exact: true }).click();
+    await expect(page.getByRole('heading', { name, exact: true, level: 1 })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Sign in|Create account|Workspace access/i })).toHaveCount(0);
+  }
+});

@@ -4,23 +4,25 @@ An independent Indian commercial real estate workspace built with React, Vite, a
 
 - **Overview** shows tracked area, available space, gross deal value, and stage-weighted deal value. City filters apply across the workspace.
 - **Properties and deal pipeline** track inventory by micro-market, shortlist space by area and rent budget, and move deals using drag-and-drop or a stage selector.
-- **Leasing** links leases to properties and occupiers flags upcoming expiries, and calculates monthly rent with CAM, deposit, and year-two rent after escalation.
+- **Leasing** links leases to properties and occupiers, flags upcoming expiries, and calculates monthly rent with CAM, deposit, and year-two rent after escalation.
 - **Relationships and assignments** connect counterparties with mandates and follow-up work.
 - **Underwriting** previews collected rent, NOI, and unlevered cap rate as inputs change, with a price and vacancy sensitivity table.
 - **Search and export** provide cross-workspace search with Ctrl or Command + K and CSV export for filtered records.
 
 ## Run locally
 
-Use Node.js 20.19+ or 22.12+. Run `npm ci` and `npm run dev`, then open http://127.0.0.1:4317. Demo mode works without credentials and stores edits in the current browser.
+Use Node.js 20.19+ or 22.12+. Run `npm ci` and `npm run dev`, then open http://127.0.0.1:4317. The full workspace opens immediately and stores edits in the current browser.
 
-## Private Supabase workspace
+## Optional public Supabase dataset
 
-1. In your personal Supabase project, run [supabase/schema.sql](supabase/schema.sql) for a new project. If the first Floorline schema was already applied, use [supabase/upgrade-workflows.sql](supabase/upgrade-workflows.sql) once instead.
-2. Copy `.env.example` to `.env.local`. Set the Supabase project URL and publishable key, then restart Vite.
-3. Set the Supabase Auth Site URL and allowed redirect URLs to the local preview or deployment that will receive sign-in confirmations.
-4. Open Workspace access and create an app account. Confirm the account by email if your Supabase configuration requires it. Private workspaces start empty.
+1. In your Supabase project, run [supabase/public-demo.sql](supabase/public-demo.sql) in the SQL Editor. It publishes the fictional sample dataset through a dedicated read-only table.
+2. Copy `.env.example` to `.env.local`, set the project URL and publishable key, and restart Vite.
 
-Supabase Auth and PostgREST provide the backend. PostgreSQL row-level security scopes access to the authenticated owner. The UI keeps the fictional browser demo separate from private records.
+The app uses bundled fictional records when the public endpoint is unavailable. Visitors can edit their own browser copy. The public frontend reads only the snapshot table. Existing private records in `floorline_records` retain their original owner-only access.
+
+## Deploy the public site
+
+Run `npm ci` and `npm run build`, then serve the `dist` directory on a static host. Set the two Vite environment variables in the host build settings if using the public Supabase dataset. The app uses hash-based navigation, so each workspace view can be shared as a direct link.
 
 ## Verification
 

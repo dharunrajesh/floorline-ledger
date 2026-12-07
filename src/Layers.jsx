@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronRight, LogIn, Search, X } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Search, X } from 'lucide-react';
 import { capRateSensitivity, definitions, insightMetrics, linkedRecord, ofKind, suitableProperties, validateRecord, cash, compactCash, count } from './domain.js';
 import { navigation, secondary } from './Workspace.jsx';
-import { supabase } from './store.js';
+
 
 export function Layer({ children, onClose, sheet = false, title }) {
   const ref = useRef(null);
@@ -130,49 +130,5 @@ export function Inspector({ selected, records, close, save, open, market }) {
         <button className="button primary" disabled={busy} type="submit">{busy ? 'Saving…' : 'Save ' + definition.singular}</button>
       </div>
     </form>
-  </Layer>;
-}
-
-export function Access({ user, demo, close, changeMode, notify }) {
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  async function authenticate(event) {
-    event.preventDefault();
-    setBusy(true);
-    setError('');
-    const fields = new FormData(event.currentTarget);
-    const credentials = { email: fields.get('email'), password: fields.get('password') };
-    try {
-      const response = event.nativeEvent.submitter?.value === 'signup'
-        ? await supabase.auth.signUp(credentials) : await supabase.auth.signInWithPassword(credentials);
-      if (response.error) throw response.error;
-      if (response.data.session) changeMode(false);
-      else notify('Check your email to confirm your account, then sign in.');
-      close();
-    } catch (failure) {
-      setError(failure.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return <Layer title="Workspace access" onClose={close}>
-    <div className="layer-content">
-      <h2>{demo ? 'Demo workspace' : 'Private workspace'}</h2>
-      <p>{demo ? 'Fictional records and edits are stored in this browser.' : user?.email || 'Sign in to view and edit your private records.'}</p>
-      {!supabase && <p className="empty">Supabase is awaiting local connection settings.</p>}
-      {supabase && !user && <form className="access-form" onSubmit={authenticate}>
-        <label className="form-field">Email<input name="email" required type="email" autoComplete="email" /></label>
-        <label className="form-field">Password<input name="password" required type="password" autoComplete="current-password" minLength={8} /></label>
-        <div className="access-actions"><button className="button secondary" disabled={busy} value="signup">Create account</button><button className="button primary" disabled={busy} value="signin"><LogIn size={16} /> Sign in</button></div>
-      </form>}
-      {supabase && user && <div className="access-actions"><button className="button secondary" onClick={() => { changeMode(!demo); close(); }}>{demo ? 'Open private workspace' : 'Open demo'}</button>
-        <button className="button secondary" onClick={async () => {
-          const { error: failure } = await supabase.auth.signOut();
-          if (failure) setError(failure.message); else close();
-        }}>Sign out</button></div>}
-      {supabase && !user && !demo && <button className="button secondary" onClick={() => { changeMode(true); close(); }}>Open demo</button>}
-      {error && <p className="error" role="alert">{error}</p>}
-    </div>
   </Layer>;
 }

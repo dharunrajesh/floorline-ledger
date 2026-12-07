@@ -35,13 +35,11 @@ nav a:hover { background: #202d4e; color: #fff; }
 nav a[aria-current] { background: #253661; border-color: #354a77; color: white; }
 nav a[aria-current] svg { color: #afc4ff; }
 .sidebar-bottom { margin-top: auto; border-top: 1px solid #2c3858; padding-top: 14px; }
-.account { border: 0; width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px; background: #202d4e; color: white; border-radius: 10px; text-align: left; }
-.account:hover { background: #2b3c65; }
+.workspace-badge { border: 0; width: 100%; display: flex; align-items: center; gap: 8px; padding: 8px; background: #202d4e; color: white; border-radius: 10px; text-align: left; }
 .avatar { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; font-size: 11px; font-weight: 800; background: #3b507f; color: #e4ecff; }
-.account strong, .account small { display: block; }
-.account strong { font-size: 11px; }
-.account small { margin-top: 2px; font-size: 10px; color: #b6c3de; }
-.account svg { margin-left: auto; flex: none; color: #b6c3de; }
+.workspace-badge strong, .workspace-badge small { display: block; }
+.workspace-badge strong { font-size: 11px; }
+.workspace-badge small { margin-top: 2px; font-size: 10px; color: #b6c3de; }
 
 .main-shell { position: relative; isolation: isolate; }
 .workspace-background { display: none; }
@@ -222,9 +220,7 @@ dialog[open] { animation: appear .18s ease-out; }
 .shortlist-row .button { min-height: 30px; padding: 3px 8px; }
 .danger { margin-right: auto; color: #9f2943; border: 0; background: #fff0f1; border-radius: 7px; padding: 8px; font-size: 11px; font-weight: 800; }
 .layer-content .error { color: #a22039; padding-top: 8px; }
-.finder-results, .access-form { margin-top: 14px; }
-.access-form, .access-actions { display: grid; gap: 9px; }
-.access-actions { display: flex; justify-content: flex-end; margin-top: 9px; }
+.finder-results { margin-top: 14px; }
 .toast { position: fixed; z-index: 5; right: 16px; bottom: 15px; width: max-content; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 9px; padding: 8px 11px; background: #fff; border: 1px solid #d0dcef; border-radius: 9px; box-shadow: 0 6px 24px #12214226; font-size: 12px; }
 
 @media (max-width: 1030px) {
