@@ -11,5 +11,6 @@ export default defineConfig({
   webServer: {
     command: 'npm run dev -- --port 4318 --mode e2e',
     url: 'http://127.0.0.1:4318',
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '' },
   },
 });
