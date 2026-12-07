@@ -111,3 +111,34 @@ test('drag a deal to negotiation', async ({ page }, info) => {
   await expect(page.getByRole('status')).toContainText('Saved');
   await page.screenshot({ path: info.outputPath('pipeline.png'), animations: 'disabled' });
 });
+
+test('hero background follows the mouse and respects reduced motion', async ({ page }, info) => {
+  await page.goto('/');
+  const hero = page.locator('.hero');
+  const heading = page.getByRole('heading', { name: /Portfolio command centre/i });
+  await expect(heading).toBeVisible();
+  const bounds = await hero.boundingBox();
+  const headingBounds = await heading.boundingBox();
+  const background = hero.locator('.hero-image');
+  const glow = hero.locator('.hero-motion');
+
+  await page.mouse.move(bounds.x + bounds.width * .25, bounds.y + bounds.height * .4);
+  await expect(glow).toHaveCSS('opacity', '1');
+  const firstPosition = await glow.evaluate(layer => getComputedStyle(layer).backgroundImage);
+  const firstTransform = await background.evaluate(layer => getComputedStyle(layer).transform);
+  await page.mouse.move(bounds.x + bounds.width * .73, bounds.y + bounds.height * .35);
+  await expect.poll(() => glow.evaluate(layer => getComputedStyle(layer).backgroundImage)).not.toBe(firstPosition);
+  await expect.poll(() => background.evaluate(layer => getComputedStyle(layer).transform)).not.toBe(firstTransform);
+  expect(await heading.boundingBox()).toEqual(headingBounds);
+  await page.screenshot({ path: info.outputPath('pointer-background.png'), animations: 'disabled' });
+
+  await page.mouse.move(bounds.x - 10, bounds.y);
+  await expect(hero).not.toHaveAttribute('data-tracking');
+  await expect(glow).toHaveCSS('opacity', '0');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.mouse.move(bounds.x + bounds.width * .5, bounds.y + bounds.height * .5);
+  await expect(hero).not.toHaveAttribute('data-tracking');
+  await expect(glow).toHaveCSS('display', 'none');
+  await expect(background).toHaveCSS('transform', 'none');
+});

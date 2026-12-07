@@ -6,6 +6,27 @@ import {
 import { cities, compactCash, count, isOpen, marketOf, ofKind, portfolio, stages } from './domain.js';
 
 const accents = ['blue', 'violet', 'aqua', 'amber'];
+const motionPreference = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+
+function trackBackground({ currentTarget, clientX, clientY, pointerType }) {
+  if (pointerType !== 'mouse' || !window.matchMedia(motionPreference).matches) return;
+
+  const bounds = currentTarget.getBoundingClientRect();
+  const x = (clientX - bounds.left) / bounds.width;
+  const y = (clientY - bounds.top) / bounds.height;
+  currentTarget.style.setProperty('--pointer-x', (x * 100) + '%');
+  currentTarget.style.setProperty('--pointer-y', (y * 100) + '%');
+  currentTarget.style.setProperty('--parallax-x', ((.5 - x) * 24) + 'px');
+  currentTarget.style.setProperty('--parallax-y', ((.5 - y) * 16) + 'px');
+  currentTarget.dataset.tracking = 'true';
+}
+
+function resetBackground({ currentTarget }) {
+  delete currentTarget.dataset.tracking;
+  for (const variable of ['--pointer-x', '--pointer-y', '--parallax-x', '--parallax-y']) {
+    currentTarget.style.removeProperty(variable);
+  }
+}
 
 export function Dashboard({ records, allRecords, market, setMarket, open, add }) {
   const rollup = portfolio(records);
@@ -18,8 +39,10 @@ export function Dashboard({ records, allRecords, market, setMarket, open, add })
   const maxSpace = Math.max(1, ...markets.map(({ inventory }) => inventory));
 
   return <>
-    <section className="hero" aria-labelledby="hero-title">
-      <div className="hero-image" />
+    <section className="hero" aria-labelledby="hero-title" onPointerMove={trackBackground}
+      onPointerLeave={resetBackground} onPointerCancel={resetBackground}>
+      <div className="hero-image" aria-hidden="true" />
+      <div className="hero-motion" aria-hidden="true" />
       <div className="hero-copy">
         <div className="hero-kicker"><span /> INDIA BROKERAGE DESK</div>
         <h1 id="hero-title">Portfolio<br /><em>command centre.</em></h1>
