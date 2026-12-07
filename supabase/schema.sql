@@ -1,7 +1,7 @@
 create table public.floorline_records (
   id uuid primary key,
   owner uuid not null references auth.users(id) on delete cascade,
-  kind text not null check (kind in ('properties', 'deals', 'contacts', 'underwriting')),
+  kind text not null check (kind in ('properties', 'deals', 'contacts', 'underwriting', 'leasing', 'assignments')),
   data jsonb not null check (jsonb_typeof(data) = 'object'),
   updated_at timestamptz not null default now()
 );
